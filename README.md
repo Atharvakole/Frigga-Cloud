@@ -266,6 +266,10 @@ The main collections are Users, Monitors, and Monitoring Results. Code0 helped d
 
 When a user selects **Check Now**, the backend sends an HTTP request to the registered endpoint and measures its response time and status. It also handles timeouts and network errors. Code0 helped implement and debug request handling, response-time calculation, and error handling. We tested working endpoints, failing endpoints, and timeout scenarios and confirmed the resulting health status.
 
+**Example Code0 prompt:** “Review my Express.js API health-check function and suggest improvements for handling request timeouts, failed HTTP responses, and network errors.”
+
+Code0 suggested adding request timeouts, improving error handling, and returning consistent health-check results with the API status, HTTP status code, and response time. We reviewed and integrated the relevant suggestions, then tested working and unavailable API URLs to verify their status, response time, and error information.
+
 #### 5. Testing and debugging
 
 Code0 helped identify potential bugs, improve code structure, and prepare test cases. We ran tests, checked API responses and error handling, and confirmed the application continued working after changes.
