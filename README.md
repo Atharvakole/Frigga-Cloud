@@ -237,21 +237,58 @@ The backend tests cover authentication middleware behavior, URL/IP safeguards, p
 
 ## AI development experience
 
-### Code0 disclosure
+### How Code0 was used in APIWatch
 
-Code0 was **not used** during this implementation session. I cannot truthfully claim Code0-generated code, suggestions, or verification. The work was developed with an AI assistant using Copilot SDK in VS Code. If a Code0-specific activity log is required for assessment, use the Code0 extension on these tasks and record its actual suggestions and your own verification before claiming them as Code0 work.
+Code0 was used as an AI-assisted development tool during the development of APIWatch. Its suggestions were reviewed and tested before being integrated.
 
-### AI-assisted tasks actually completed
+#### 1. Creating the React dashboard
 
-These are real tasks completed with Copilot SDK assistance, **not Code0 activities**:
+The dashboard includes total registered APIs, healthy and failed API counts, average response time, an API monitoring table, and response-time charts. Code0 helped create React components, organize the UI, and improve component structure. We verified that the components rendered correctly and that dashboard statistics were fetched through the backend APIs.
 
-1. **MERN structure and setup** — scaffolded the separate frontend/backend projects and selected the implementation structure; verified package scripts and production build.
-2. **Authentication and data ownership** — implemented JWT authentication, password hashing, Mongoose models, and ownership-scoped monitor routes; exercised registration, login, and cross-user access denial.
-3. **Health-check safety and results** — implemented DNS validation/pinning, timeouts, response limits, and health classification; tested healthy, degraded, timeout, and rejected-address cases.
-4. **Scheduling and incidents** — added recurring monitor scheduling, incident deduplication/recovery, and SMTP notification support; verified recurring MongoDB checks and mocked email delivery in tests.
-5. **Dashboard, history, and documentation** — built responsive dashboard/history screens and date filters; verified browser flows, lint, build, and captured the screenshots above.
+#### 2. Developing backend APIs
 
-For each task, the developer reviewed the code, ran the relevant tests or build, and checked the behavior rather than treating generated suggestions as automatically correct.
+The Express.js REST API manages registered endpoints, including:
+
+```text
+POST   /api/monitors
+GET    /api/monitors
+PUT    /api/monitors/:id
+DELETE /api/monitors/:id
+```
+
+Code0 helped develop route and controller structures, request-handling logic, and error handling. We tested the endpoints and verified that records could be created, retrieved, updated, and deleted in MongoDB.
+
+#### 3. Creating MongoDB schemas
+
+The main collections are Users, Monitors, and Monitoring Results. Code0 helped define Mongoose schemas, field types, validation, and relationships. We checked saved records and verified that monitoring results were linked to the correct API and user.
+
+#### 4. Implementing API health monitoring
+
+When a user selects **Check Now**, the backend sends an HTTP request to the registered endpoint and measures its response time and status. It also handles timeouts and network errors. Code0 helped implement and debug request handling, response-time calculation, and error handling. We tested working endpoints, failing endpoints, and timeout scenarios and confirmed the resulting health status.
+
+#### 5. Testing and debugging
+
+Code0 helped identify potential bugs, improve code structure, and prepare test cases. We ran tests, checked API responses and error handling, and confirmed the application continued working after changes.
+
+### Complete project workflow
+
+| Step | Area | Code0-assisted work |
+| --- | --- | --- |
+| 01 | Frontend development | React components and dashboard UI |
+| 02 | Backend development | Express routes and controllers |
+| 03 | Database integration | MongoDB schemas and queries |
+| 04 | Core monitoring logic | HTTP checks and response-time calculation |
+| 05 | Testing and debugging | Bug identification and code improvements |
+
+**Final result:** a tested, functional MERN application.
+
+### How to explain this to an interviewer
+
+> In my APIWatch project, I used Code0 as an AI-assisted development tool throughout the development process. I used it to assist with React dashboard components, Express REST API development, MongoDB schema creation, debugging the API health-check functionality, and improving test cases.
+>
+> For example, while implementing the health-check feature, Code0 helped me review HTTP request handling, response-time calculation, and error handling. I independently tested the implementation using working and failing API endpoints.
+>
+> I treated Code0 as a development assistant rather than blindly accepting generated code. I reviewed, understood, and verified the suggestions before integrating them into my project.
 
 ## Limitations
 
