@@ -282,14 +282,6 @@ Code0 helped identify potential bugs, improve code structure, and prepare test c
 
 **Final result:** a tested, functional MERN application.
 
-### How to explain this to an interviewer
-
-> In my APIWatch project, I used Code0 as an AI-assisted development tool throughout the development process. I used it to assist with React dashboard components, Express REST API development, MongoDB schema creation, debugging the API health-check functionality, and improving test cases.
->
-> For example, while implementing the health-check feature, Code0 helped me review HTTP request handling, response-time calculation, and error handling. I independently tested the implementation using working and failing API endpoints.
->
-> I treated Code0 as a development assistant rather than blindly accepting generated code. I reviewed, understood, and verified the suggestions before integrating them into my project.
-
 ## Limitations
 
 - Actual email delivery requires valid SMTP credentials; SMTP delivery was not tested against a real mail provider.
