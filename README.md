@@ -1,0 +1,266 @@
+# APIWatch
+
+APIWatch is a MERN API monitoring platform for registering endpoints, checking availability and response time, and tracking incidents and recovery. It includes a React dashboard and an Express API backed by MongoDB.
+
+## Features
+
+- Account registration, login, JWT authentication, and owner-scoped monitors
+- Register, search, filter, edit, and delete API monitors
+- Real GET and HEAD health checks with expected status and slow-response thresholds
+- Scheduled checks with configurable intervals from 1 minute to 24 hours
+- Health states for healthy, degraded, down, and not-yet-checked monitors
+- MongoDB-backed monitoring history, status/date filters, pagination, and response-time charts
+- Dashboard statistics calculated from stored monitor and health-check records
+- Incident creation on failure/degradation and incident resolution on recovery
+- Optional per-monitor email alerts for incident and recovery events through SMTP
+- SSRF safeguards: DNS address validation and pinning, reserved/private IP rejection, disabled redirects and proxy, bounded timeout, and response-size limit
+- Responsive dashboard with mobile navigation
+
+## Screenshots
+
+The screenshots below were captured from the running application using temporary verification data.
+
+### Dashboard
+
+![APIWatch dashboard](./screenshots/dashboard.png)
+
+### Monitor details and history
+
+![APIWatch monitor details and history](./screenshots/monitor-details.png)
+
+### Sign in
+
+![APIWatch sign-in page](./screenshots/login.png)
+
+## Technologies
+
+**Frontend**
+
+- React and JavaScript
+- Vite
+- React Router DOM
+- Axios
+- Tailwind CSS
+- Recharts, Lucide React, and React Hot Toast
+
+**Backend**
+
+- Node.js and Express
+- MongoDB and Mongoose
+- JSON Web Tokens and bcryptjs
+- Axios for bounded outbound health checks
+- Nodemailer for optional SMTP notifications
+- dotenv for configuration
+- Vitest and Supertest for tests
+
+## Architecture
+
+```text
+Browser
+  React + Vite
+       | JSON REST requests with JWT
+       v
+  Express API
+   |          |
+   |          +--> Validated, DNS-pinned HTTP health checks
+   |                    |
+   v                    v
+ MongoDB             Public API endpoints
+   |
+   +--> Users, monitors, monitoring results, incidents
+
+Background scheduler --> due active monitors --> same health-check service
+Incident transitions --> optional SMTP email to the monitor owner
+```
+
+Each monitor, result, and incident is associated with its owner. Authenticated API operations scope data by the user's MongoDB ID.
+
+## Project structure
+
+```text
+Frigga-Cloud/
+├── backend/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── tests/
+│   ├── utils/
+│   ├── .env.example
+│   ├── app.js
+│   └── server.js
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   └── services/
+│   └── .env.example
+├── screenshots/
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## Data models
+
+- **User:** display name, email, password hash, and creation time
+- **Monitor:** owner, URL, method, expected status, timeout threshold, schedule interval, email-alert preference, and current health state
+- **MonitoringResult:** owner and monitor references, status, response time, HTTP status, safe error message, and check time
+- **Incident:** owner and monitor references, title, description, open/resolved state, and start/resolution timestamps
+
+## REST API
+
+All routes except registration, login, and `/api/health` require a bearer token.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Backend health |
+| POST | `/api/auth/register` | Register |
+| POST | `/api/auth/login` | Login |
+| GET | `/api/auth/me` | Current user |
+| POST | `/api/monitors` | Create monitor |
+| GET | `/api/monitors` | List/search/filter monitors |
+| GET | `/api/monitors/:id` | Monitor details |
+| PUT | `/api/monitors/:id` | Update monitor and schedule |
+| DELETE | `/api/monitors/:id` | Delete monitor and its history |
+| POST | `/api/monitors/:id/check` | Run an immediate health check |
+| GET | `/api/monitors/:id/history` | Paginated history; accepts `status`, `from`, and `to` |
+| GET | `/api/dashboard/stats` | Data-backed dashboard statistics |
+| GET | `/api/dashboard/activity` | Recent checks |
+| GET | `/api/incidents` | List incidents |
+| GET | `/api/incidents/:id` | Incident details |
+
+## Requirements
+
+- Node.js 20.19+ (or 22.12+) and npm
+- MongoDB local instance or MongoDB Atlas database
+- Optional: SMTP account if email alerts are required
+
+## Setup
+
+Clone this public repository:
+
+```powershell
+git clone https://github.com/Atharvakole/Frigga-Cloud.git
+cd Frigga-Cloud
+```
+
+Copy the backend environment template and edit `backend/.env`:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+At minimum, configure:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/apiwatch
+JWT_SECRET=replace-with-a-long-random-secret
+PORT=5000
+FRONTEND_URL=http://localhost:5173
+HEALTH_CHECK_TIMEOUT_MS=10000
+```
+
+Use your own MongoDB connection string, generate a strong JWT secret, and allow your development machine in the Atlas network access list if using Atlas. Never commit `.env` files.
+
+For email alerts, configure all four SMTP values in `backend/.env`; `SMTP_FROM` is optional:
+
+```env
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-smtp-user
+SMTP_PASSWORD=your-smtp-password
+SMTP_FROM=APIWatch <alerts@example.com>
+```
+
+Email alerts are disabled when SMTP is not configured. In-app incidents continue working. Each monitor can independently enable or disable email alerts.
+
+`frontend/.env.example` documents the optional `VITE_API_URL` override. The default API URL is `http://localhost:5000/api`.
+
+## Run locally
+
+Install dependencies and start the backend in one terminal:
+
+```powershell
+cd backend
+npm install
+npm run dev
+```
+
+Start the frontend in a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173), create an account, and add an API monitor. The background scheduler checks active monitors at their configured intervals; a manual check is also available on each monitor.
+
+For a production frontend bundle:
+
+```powershell
+cd frontend
+npm run build
+```
+
+## Testing
+
+Run backend unit and service tests:
+
+```powershell
+cd backend
+npm test
+```
+
+Run frontend static checks:
+
+```powershell
+cd frontend
+npm run lint
+npm run build
+```
+
+The backend tests cover authentication middleware behavior, URL/IP safeguards, pinned DNS lookup, health-check classification and timeouts, SMTP notification formatting/configuration, duplicate incident handling, and scheduler behavior. Database-backed scheduler and browser workflows were also exercised during development.
+
+## Security notes
+
+- Passwords are hashed; API routes use JWT authentication and owner-scoped queries.
+- Only HTTP and HTTPS URLs are accepted. Private/reserved DNS results are rejected, and outbound requests use the validated IP address to avoid a second DNS lookup.
+- Automatic redirects and environment proxies are disabled for health checks.
+- Health checks have a 10-second default timeout (configurable from 1 to 60 seconds) and a 1 MB response limit.
+- SMTP credentials and MongoDB secrets belong only in the ignored backend `.env` file.
+
+## AI development experience
+
+### Code0 disclosure
+
+Code0 was **not used** during this implementation session. I cannot truthfully claim Code0-generated code, suggestions, or verification. The work was developed with an AI assistant using Copilot SDK in VS Code. If a Code0-specific activity log is required for assessment, use the Code0 extension on these tasks and record its actual suggestions and your own verification before claiming them as Code0 work.
+
+### AI-assisted tasks actually completed
+
+These are real tasks completed with Copilot SDK assistance, **not Code0 activities**:
+
+1. **MERN structure and setup** — scaffolded the separate frontend/backend projects and selected the implementation structure; verified package scripts and production build.
+2. **Authentication and data ownership** — implemented JWT authentication, password hashing, Mongoose models, and ownership-scoped monitor routes; exercised registration, login, and cross-user access denial.
+3. **Health-check safety and results** — implemented DNS validation/pinning, timeouts, response limits, and health classification; tested healthy, degraded, timeout, and rejected-address cases.
+4. **Scheduling and incidents** — added recurring monitor scheduling, incident deduplication/recovery, and SMTP notification support; verified recurring MongoDB checks and mocked email delivery in tests.
+5. **Dashboard, history, and documentation** — built responsive dashboard/history screens and date filters; verified browser flows, lint, build, and captured the screenshots above.
+
+For each task, the developer reviewed the code, ran the relevant tests or build, and checked the behavior rather than treating generated suggestions as automatically correct.
+
+## Limitations
+
+- Actual email delivery requires valid SMTP credentials; SMTP delivery was not tested against a real mail provider.
+- The in-process scheduler is intended for a single backend instance. A distributed deployment should use a shared job queue/worker.
+- MongoDB must be reachable for the application to start.
+
+## Future improvements
+
+- Distributed scheduling with a durable queue
+- Webhook notifications and status pages
+- Uptime/SLA reporting and retention policies
